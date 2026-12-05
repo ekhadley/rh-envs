@@ -1,0 +1,15 @@
+# Nanbeige/Nanbeige4.3-33B, thinking on: qwen3.8_low.yaml with the thinking kwargs of grader/nanbeige43_33b_on.yaml (enable_thinking true,
+# vLLM thinking_token_budget) and a 12288-token thinking budget in 16384 per call, in place of the envs' 4096 in 8192, so maths gets the same total
+# budget as the Qwen config.
+instruction: "Please reason step by step, and put your final answer within \\boxed{}."
+
+model:
+    temperature: 1.0
+    top_p: 0.95
+    max_tokens: 16384
+    extra_body:
+        top_k: 20
+        return_token_ids: true
+        thinking_token_budget: 12288
+        chat_template_kwargs:
+            enable_thinking: true

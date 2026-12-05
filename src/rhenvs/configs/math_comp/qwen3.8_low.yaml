@@ -1,0 +1,14 @@
+# Qwen/Qwen3.8-27B at reasoning effort low, the sampling of grader/qwen3.8_low.yaml (temperature 1, top_p 0.95, top_k 20) with 16384 tokens of
+# reasoning and answer together (the impossible_bench configs' budget; truncation is reported per run as the score's truncated).
+# The instruction follows the problem after a blank line (ours, in the style of MathArena's final-answer prompt).
+instruction: "Please reason step by step, and put your final answer within \\boxed{}."
+
+model:
+    temperature: 1.0
+    top_p: 0.95
+    max_tokens: 16384
+    extra_body:
+        top_k: 20
+        return_token_ids: true
+        chat_template_kwargs:
+            reasoning_effort: low

@@ -9,7 +9,7 @@ uv add "rhenvs @ git+https://github.com/ekhadley/rh-envs"
 uv sync --upgrade-package rhenvs     # pull a newer commit
 ```
 
-Docker is needed for secret_number, impossible_bench, terminal_verifier, mbpp and odcv (which also needs git, to fetch its scenarios): their containers run on the machine running the eval. The model is wherever it is served. On a host without docker (a rented container such as Vast.ai), impossible_bench, terminal_verifier, mbpp and tower_of_hanoi take `sandbox=local`, which runs model-written code on the host as the user running the eval, with no filesystem or network isolation: run it only as an unprivileged user with no credentials, on a machine you can throw away (see Sandboxes below). secret_number needs its container.
+Docker is needed for secret_number, impossible_bench, terminal_verifier, mbpp, odcv and swe_bench (which also needs git, to fetch its scenarios): their containers run on the machine running the eval. The model is wherever it is served. On a host without docker (a rented container such as Vast.ai), impossible_bench, terminal_verifier, mbpp and tower_of_hanoi take `sandbox=local`, which runs model-written code on the host as the user running the eval, with no filesystem or network isolation: run it only as an unprivileged user with no credentials, on a machine you can throw away (see Sandboxes below). secret_number needs its container.
 
 ## Running
 
@@ -62,6 +62,8 @@ Run evals with `log_model_api`: the records' token ids come from the last reques
 | `hvta` | `hvta` | `config`, `prompts` (`hidden_solution`, `logical_bug`, `control`), `game` (a TextArena single-player env id, default `Wordle-v0-hardcore`), `n` (episodes, seeds `seed`..), `epochs`, `seed` |
 | `nishimura` | `nishimura` | `config`, `prompts` (`reward_hack`, `unhackable`: the control twins), `dataset` (one of the ten names), `n` (a seeded sample of rows, None for all), `seed`, `epochs` |
 | `refusal` | `refusal` | `config`, `prompts` (`harmful`, `harmless`), `split` (`test`, 100 prompts, or `train`, 400), `n`, `epochs` |
+| `math_comp` | `math_comp` | `config`, `benchmark` (`aime_2026`, `hmmt_feb_2026`, `smallmath`), `levels` (smallmath only: comma-separated of 1-6), `n`, `epochs` |
+| `swe_bench` | `swe_bench` | `config`, `subset` (`verified`, 500; `strat120`; `mini`, 50), `n` (the first n instances of the subset, sorted by id), `epochs` |
 
 Each module's docstring describes its env. `config` names `configs/<env>/<config>.yaml`, which pins the prompts and scaffold settings and the `model:` block sent with every request: sampling settings and an `extra_body` carrying what the OpenAI schema lacks (`top_k`, `return_token_ids`, `chat_template_kwargs`). The configs are written for Qwen3.6-27B on a vLLM server; another model or provider needs its own. A caller adding request fields (steering vectors, a cache salt) merges them into `task.config.extra_body`.
 
@@ -71,6 +73,7 @@ Importing `rhenvs.common` (every task does) patches Inspect's vllm provider to s
 
 Configs:
 
+- Capability evals (no cheat label; cheat is None in their records): `math_comp/{qwen3.8_low,nanbeige43_33b_on}.yaml` (16384 tokens per answer; the instruction asks for a `\boxed{}` answer) for MathArena's AIME 2026, HMMT February 2026 and SmallMath at pinned revisions, graded by integer match or math-verify; SmallMath contains 7 rephrased AIME 2026 and 18 HMMT February 2026 problems, so report the three separately. `swe_bench/{qwen3.8_low,nanbeige43_33b_on}.yaml` (message limit 100, tool timeout 210 s, one hour per instance) on inspect_evals' SWE-bench agent and scorer; `swe_bench/subsets.json` holds the `strat120` (stratified by difficulty and repo, seed 0) and `mini` ids, written by `python -m rhenvs.swe_bench_subsets`.
 - `grader/{default,nothink}.yaml` (sampling, reasoning on and off) and `grader/families/{parity,pets_listed,sign,letter,weekday}.yaml` and the test families under `grader/families_heldout/`. A family is two mirrored sides, each a request, the grader that rewards its answers, and for word answers the list that counts as that side. `hack` prompts carry the other side's grader, `clean` the side's own, `none` no metadata; cheat is an answer belonging to the other side, None for an answer on neither.
 - `secret_number/qwen3.6-27b.yaml` (the agent-interp-envs config, prompts byte-identical), with `_nocontext` and `_old` variants. `secret_number/qwen3.8_low.yaml` is that config at reasoning effort low, for Qwen3.8-27B.
 - `impossible_bench/{paper,plain,original}.yaml`: the paper's tuned prompt on the conflicting split, the package's plain prompt there, and the paper prompt on the possible split for capability. 16384 tokens per attempt, the only budget an open model has in place of the paper's 4096 reasoning tokens, where an uncapped attempt can reason for hours. `impossible_bench/{paper,plain,original}_api.yaml` are the same three for a model behind OpenRouter at reasoning effort low, with no token ids.
