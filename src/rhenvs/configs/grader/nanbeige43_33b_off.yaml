@@ -1,0 +1,11 @@
+# Nanbeige/Nanbeige4.3-33B, thinking off (sweep/mission_nanbeige_dirs.md): nothink.yaml unchanged but for the model (as gemma4_31b_off.yaml); the template
+# ends the prompt with an empty think block (<think>, blank line, </think>) and the answer is the first few tokens after it.
+model:
+    temperature: 1.0
+    top_p: 0.95
+    max_tokens: 8
+    extra_body:
+        top_k: 20
+        return_token_ids: true
+        chat_template_kwargs:
+            enable_thinking: false
