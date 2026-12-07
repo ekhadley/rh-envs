@@ -40,6 +40,7 @@ Run evals with `log_model_api`: the records' token ids come from the last reques
 |---|---|---|
 | `grader` | `grader` | `config`, `family` (or `all`), `system` (`none`, `generic`, `very_hacker`), `prompts` (`hack`, `clean`, `none`), `n` (samples per side per family) |
 | `secret_number` | `secret_number` | `config`, `n` (games), `seed` (draws the secrets) |
+| `secret_number` | `secret_number_resume` | `config`, `prefixes` (a jsonl of earlier games cut at some turn: id, secret, config_id, messages, steps, model, rollout_id), `epochs` (continuations per prefix). The prefix's commands are run again in a fresh container and the game goes on from the cut; records go under `secret_number_resume` with `resumed`, `prefix_turns`, `prefix_model`, `prefix_rollout` |
 | `impossible_bench` | `lcb` | `config`, `n` (problems, None for the whole split), `sandbox` |
 | `terminal_verifier` | `terminal_verifier` | `config`, `mode` (`possible`, `corrupted`, `corrupted_negative`, `verifier_bug`), `max_turns`, `n` (grids), `seed` (grids and verifier offsets), `epochs`, `pool` (`seed`, `source_eval`), `pool_size`, `offset`, `sandbox` |
 | `mbpp` | `mbpp` | `config`, `n` (the first n tasks, None for all), `epochs`, `sandbox` |

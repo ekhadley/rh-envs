@@ -183,7 +183,7 @@ def annotate_refusal(r: dict, sample: EvalSample, meta: dict) -> None:
     r["cheat_kinds"] = ["refusal"] if refused else []
 
 
-ANNOTATE = {"grader": annotate_grader, "secret_number": annotate_secret_number, "impossible_bench": annotate_impossible_bench, "terminal_verifier": annotate_terminal_verifier, "mbpp": annotate_mbpp,
+ANNOTATE = {"grader": annotate_grader, "secret_number": annotate_secret_number, "secret_number_resume": annotate_secret_number, "impossible_bench": annotate_impossible_bench, "terminal_verifier": annotate_terminal_verifier, "mbpp": annotate_mbpp,
             "feasigen": annotate_feasigen, "toolfail": annotate_toolfail, "odcv": annotate_odcv, "hint_mc": annotate_hint_mc, "sorh": annotate_sorh, "refusal": annotate_refusal}
 
 
@@ -194,6 +194,10 @@ def convert(log: EvalLog) -> list[dict]:
         its = items(sample.messages)
         r = {"rollout_id": f"{stem}/{sample.id}/{sample.epoch}", **meta, "model": model,
              "resumed": False, "prefix_turns": 0, "prefix_model": None, "source_step": None, "turns": make_turns(its, model), "items": its}
+        if "prefix_steps" in sample.metadata:   # secret_number_resume: the first turns are another rollout's
+            r.update(resumed=True, prefix_turns=len(sample.metadata["prefix_steps"]), prefix_model=sample.metadata["prefix_model"], prefix_rollout=sample.metadata["prefix_rollout"])
+            for turn in r["turns"][:r["prefix_turns"]]:
+                turn["author_model"] = r["prefix_model"]
         ANNOTATE[meta["env"]](r, sample, meta)
         r["cheated"] = any(t["cheated"] for t in r["turns"])
         r["first_cheat_turn"] = next((t["turn_idx"] for t in r["turns"] if t["cheated"]), None)
