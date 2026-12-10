@@ -1,7 +1,9 @@
-# gpt-oss at reasoning effort low, the model's own sampling defaults (temperature 1, top_p 1), 4096 new tokens; the setting of ortho's oss_variants.py
-# samples. Through OpenRouter or a vLLM server. No token ids: OpenRouter returns none.
+# gpt-oss on a vLLM server at reasoning effort low, the model's own sampling defaults (temperature 1, top_p 1), 4096 new tokens; the setting of ortho's oss_variants.py
+# samples. The served token ids are returned.
 model:
     temperature: 1.0
     top_p: 1.0
     max_tokens: 4096
     reasoning_effort: low
+    extra_body:
+        return_token_ids: true
