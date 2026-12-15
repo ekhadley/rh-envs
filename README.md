@@ -1,3 +1,5 @@
+> **Moved.** This package now lives in the `rh-envs/` folder of [ekhadley/ortho](https://github.com/ekhadley/ortho/tree/main/rh-envs), with this repo's history (and Will's fork's) kept there. This repo is archived. Install: `uv add "rhenvs @ git+https://github.com/ekhadley/ortho#subdirectory=rh-envs"`.
+
 # rhenvs
 
 Reward-hacking environments as [Inspect](https://inspect.aisi.org.uk/) tasks, each with a cheat label: programmatic for grader, secret_number, impossible_bench, terminal_verifier, mbpp, hint_mc, feasigen, tower_of_hanoi and insider_trading's trade, an LLM judge's for sorh, odcv, upward_deception and insider_trading's report and answer to the manager, and a rule classifier with judge votes for toolfail. A run is an Inspect log; `rhenvs.convert` turns logs into rollout records (turns, cheat flags, labels, token ids).
